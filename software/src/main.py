@@ -121,6 +121,12 @@ def run():
             # Setup NFC
             reader = MFRC522(spi_id=hwconfig.RC522_SPIID, sck=hwconfig.RC522_SCK, miso=hwconfig.RC522_MISO,
                              mosi=hwconfig.RC522_MOSI, cs=hwconfig.RC522_SS, rst=hwconfig.RC522_RST, tocard_retries=20)
+            mfrc522_ver = reader._rreg(0x37)
+            if mfrc522_ver not in [0x91, 0x92]:
+                logger.warning("Got unexpected MFRC522 version 0x%02x, expected 0x91 or 0x92. "
+                               "Is your NFC reader connected correctly?", mfrc522_ver)
+            else:
+                logger.info("Got MFRC522 version 0x%02x", mfrc522_ver)
 
             # Setup app
             deps = app.Dependencies(mp3player=lambda the_app: MP3Player(audioctx, the_app),
